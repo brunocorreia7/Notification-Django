@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Criar conta{% endblock %}
+{% block content %}
+  <h1>Criar a primeira conta (administrador)</h1>
+  <p>Este formulário só funciona enquanto o sistema não tiver nenhum usuário cadastrado.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <p>
+        <label>{{ field.label }}</label><br>
+        {{ field }}
+        {{ field.errors }}
+        {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+      </p>
+    {% endfor %}
+    <button type="submit">Criar conta de administrador</button>
+  </form>
+{% endblock %}

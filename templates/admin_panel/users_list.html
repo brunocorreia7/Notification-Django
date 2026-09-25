@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Usuários{% endblock %}
+{% block content %}
+  <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="text-sm font-medium uppercase tracking-[0.18em] text-indigo-600">Administração</p>
+        <h1 class="mt-2 text-3xl font-bold text-slate-900">Usuários</h1>
+      </div>
+      <a href="{% url 'accounts:admin_users_create' %}" class="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500">+ Novo usuário</a>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-slate-200">
+      <table class="min-w-full divide-y divide-slate-200">
+        <thead class="bg-slate-50">
+          <tr>
+            <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">E-mail</th>
+            <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">Papel</th>
+            <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700">Ativo</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white">
+          {% for u in usuarios %}
+            <tr>
+              <td class="px-4 py-3 text-sm text-slate-700">{{ u.email }}</td>
+              <td class="px-4 py-3 text-sm text-slate-700">{{ u.get_role_display }}</td>
+              <td class="px-4 py-3 text-sm text-slate-700">{{ u.is_active|yesno:"Sim,Não" }}</td>
+              <td class="px-4 py-3 text-sm text-slate-700">
+                <div class="flex items-center gap-2">
+                  <a href="{% url 'accounts:admin_users_edit' u.pk %}" class="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 font-medium text-slate-700 transition hover:bg-slate-200">Editar</a>
+                  <form method="post" action="{% url 'accounts:admin_users_delete' u.pk %}" onsubmit="return confirm('Deseja realmente excluir este usuário?');">
+                    {% csrf_token %}
+                    <button type="submit" class="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 font-medium text-rose-700 transition hover:bg-rose-100">Excluir</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

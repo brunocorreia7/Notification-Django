@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Enviar notificação{% endblock %}
+{% block content %}
+  <div class="mx-auto max-w-3xl rounded-[28px] border border-slate-200 bg-white p-6 shadow-soft sm:p-8">
+    <div class="mb-6 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-medium uppercase tracking-[0.18em] text-indigo-600">Notificações</p>
+        <h1 class="mt-2 text-3xl font-bold text-slate-900">Enviar notificação</h1>
+      </div>
+      <div class="hidden rounded-2xl bg-indigo-50 p-3 text-2xl sm:block">🔔</div>
+    </div>
+
+    <form method="post" novalidate class="space-y-6">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <div class="grid gap-6 md:grid-cols-2">
+        <div class="md:col-span-2">
+          <label class="mb-1 block text-sm font-medium text-slate-700">{{ form.title.label }}</label>
+          {{ form.title }}
+          {% if form.title.errors %}
+            <p class="mt-1 text-sm text-rose-600">{{ form.title.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="mb-1 block text-sm font-medium text-slate-700">{{ form.message.label }}</label>
+          {{ form.message }}
+          {% if form.message.errors %}
+            <p class="mt-1 text-sm text-rose-600">{{ form.message.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium text-slate-700">{{ form.level.label }}</label>
+          {{ form.level }}
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium text-slate-700">{{ form.recipients.label }}</label>
+          <div class="mt-1 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+            <div class="grid gap-2 sm:grid-cols-2">
+              {{ form.recipients }}
+            </div>
+          </div>
+          {% if form.recipients.errors %}
+            <p class="mt-1 text-sm text-rose-600">{{ form.recipients.errors|join:", " }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <a href="{% url 'accounts:dashboard' %}" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Cancelar</a>
+        <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500">Enviar notificação</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
