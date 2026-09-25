@@ -9,10 +9,11 @@ Este projeto é o equivalente em Django do projeto Laravel "Notification-Laravel
 
 ## ✨ Recursos
 
-- Cadastro da primeira conta (vira administrador automaticamente) + login
+- Login por e-mail e senha
+- Primeira conta administradora criada por comando local no terminal
 - Interface em português do Brasil
 - Papéis `admin` e `usuario`
-- Cadastro de novos usuários somente por administradores
+- Cadastro de novos usuários somente por administradores dentro do sistema
 - Envio de notificações para destinatários selecionados
 - Atualização instantânea no sino via Django Channels (WebSocket)
 - Histórico de notificações e marcação como lida
@@ -95,10 +96,16 @@ Acesse: http://127.0.0.1:8000
 
 ## 👤 Primeiro acesso
 
-1. Acesse `/register` e crie a primeira conta — ela é promovida a **admin**
-   automaticamente. Depois disso, o cadastro público é desativado.
-2. Entre em `/admin/usuarios/`.
-3. Use **Novo usuário** para cadastrar usuários (`/admin/usuarios/novo/`).
+1. Crie a conta administrativa localmente via terminal:
+
+```bash
+python manage.py shell
+from accounts.models import User
+User.objects.create_superuser(email='admin@gmail.com', password='admin')
+```
+
+2. Inicie o projeto e acesse a tela de login.
+3. Acesse a área de usuários dentro do sistema para criar novos usuários.
 4. Use **Enviar notificação** (`/notificacoes/nova/`) para escolher destinatários
    e publicar um alerta.
 
@@ -119,8 +126,8 @@ Usuários comuns podem acessar:
 ## 🔄 Fluxo de uma notificação
 
 1. O administrador envia o formulário em `/notificacoes/nova/`.
-2. A view chama `send_notification_task.delay(...)`, que vai para a fila do Celery (Redis).
-3. O worker do Celery processa a task: grava um `Notification` por destinatário.
+2. A view cria a notificação no banco e dispara a task assíncrona para o Celery.
+3. O worker do Celery processa a task e grava os registros por destinatário.
 4. O worker publica o evento no grupo privado `user_<id>` via `channel_layer.group_send`.
 5. O `NotificationConsumer` (Channels) envia a mensagem pelo WebSocket.
 6. O JavaScript no `base.html` atualiza o sino no navegador — sem recarregar a página.
