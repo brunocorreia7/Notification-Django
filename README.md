@@ -5,7 +5,6 @@ Celery + Redis como fila de processamento. Administradores podem criar usuários
 definir permissões e enviar alertas para um ou vários destinatários. Cada usuário
 acessa apenas as suas próprias notificações.
 
-Este projeto é o equivalente em Django do projeto Laravel "Notification-Laravel".
 
 ## ✨ Recursos
 
