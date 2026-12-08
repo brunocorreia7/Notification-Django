@@ -47,7 +47,7 @@ source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
 cp .env.example .env
-python - c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 # copie a chave gerada para SECRET_KEY dentro do .env
 ```
 
@@ -98,9 +98,7 @@ Acesse: http://127.0.0.1:8000
 1. Crie a conta administrativa localmente via terminal:
 
 ```bash
-python manage.py shell
-from accounts.models import User
-User.objects.create_superuser(email='admin@gmail.com', password='admin')
+python manage.py createsuperuser
 ```
 
 2. Inicie o projeto e acesse a tela de login.
@@ -142,7 +140,8 @@ Usuários comuns podem acessar:
 - Cada usuário só enxerga/edita as próprias notificações (queries sempre
   filtradas por `recipient=request.user`, nunca por ID vindo da URL sem checagem)
 - Cadastro de novos usuários restrito a administradores após a primeira conta
-- `SECRET_KEY` e credenciais nunca versionadas — tudo via `.env` (`python-decouple`)
+- `SECRET_KEY` e credenciais ficam no `.env`, que não deve ser versionado
+  (`python-decouple`)
 
 ## 🧪 Comandos úteis
 
@@ -155,9 +154,10 @@ celery -A config inspect active   # ver tasks em execução no worker
 ## ⚠️ Observações
 
 - Nunca versionar o arquivo `.env` ou credenciais reais.
-- Em produção, defina `DEBUG=False`, configure `ALLOWED_HOSTS`,
-  `SESSION_COOKIE_SECURE=True`, `CSRF_COOKIE_SECURE=True`,
-  `SECURE_SSL_REDIRECT=True` e sirva atrás de HTTPS.
+- Para produção, defina `DJANGO_ENV=production`, `DEBUG=False`, configure
+  `ALLOWED_HOSTS`, `SESSION_COOKIE_SECURE=True`, `CSRF_COOKIE_SECURE=True` e
+  `SECURE_SSL_REDIRECT=True`, e sirva atrás de HTTPS. A aplicação não inicia em
+  produção se essas configurações estiverem ausentes ou desativadas.
 - O SQLite foi configurado para desenvolvimento local; em produção, considere
   PostgreSQL para melhor concorrência de escrita.
 - Rode `python manage.py collectstatic` antes de subir para produção.

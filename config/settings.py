@@ -3,6 +3,7 @@ Configurações do projeto Central de Notificações (Django).
 Equivalente ao config/app.php + config/session.php + .env do projeto Laravel.
 """
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from decouple import config, Csv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -10,9 +11,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ---------------------------------------------------------------------------
 # Segurança básica
 # ---------------------------------------------------------------------------
+DJANGO_ENV = config("DJANGO_ENV", default="development").lower()
+if DJANGO_ENV not in {"development", "production"}:
+    raise ImproperlyConfigured("DJANGO_ENV deve ser 'development' ou 'production'.")
+
+IS_PRODUCTION = DJANGO_ENV == "production"
 SECRET_KEY = config("SECRET_KEY")
 DEBUG = config("DEBUG", default=False, cast=bool)
-ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="127.0.0.1,localhost", cast=Csv())
+ALLOWED_HOSTS = config(
+    "ALLOWED_HOSTS",
+    default="" if IS_PRODUCTION else "127.0.0.1,localhost",
+    cast=Csv(),
+)
 
 CSRF_TRUSTED_ORIGINS = config(
     "CSRF_TRUSTED_ORIGINS", default="", cast=Csv()
@@ -22,6 +32,24 @@ CSRF_TRUSTED_ORIGINS = config(
 SESSION_COOKIE_SECURE = config("SESSION_COOKIE_SECURE", default=False, cast=bool)
 CSRF_COOKIE_SECURE = config("CSRF_COOKIE_SECURE", default=False, cast=bool)
 SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=False, cast=bool)
+if IS_PRODUCTION:
+    missing_production_settings = [
+        name
+        for name, enabled in (
+            ("DEBUG=False", config("DEBUG", default=None, cast=bool) is False),
+            ("ALLOWED_HOSTS", bool(ALLOWED_HOSTS)),
+            ("SESSION_COOKIE_SECURE=True", SESSION_COOKIE_SECURE),
+            ("CSRF_COOKIE_SECURE=True", CSRF_COOKIE_SECURE),
+            ("SECURE_SSL_REDIRECT=True", SECURE_SSL_REDIRECT),
+        )
+        if not enabled
+    ]
+    if missing_production_settings:
+        raise ImproperlyConfigured(
+            "Configurações obrigatórias para produção ausentes ou inseguras: "
+            + ", ".join(missing_production_settings)
+        )
+
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False  # precisa ser lido pelo JS para enviar no header AJAX
 SESSION_COOKIE_SAMESITE = "Lax"
