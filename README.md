@@ -51,7 +51,7 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 # copie a chave gerada para SECRET_KEY dentro do .env
 ```
 
-Edite o `.env` gerado (equivalente ao `.env` do Laravel):
+Edite o `.env` gerado.
 
 ```
 SECRET_KEY=<cole-a-chave-gerada-aqui>
